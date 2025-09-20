@@ -202,13 +202,11 @@ export function SignUpScreen() {
       if (role === 'student') {
         insertData.year = selectedYear; // Selected year during signup
         insertData.section = section; // Selected section during signup
-        insertData.section = section; // Selected section during signup
       } else {
         insertData.phone = phone.trim();
         insertData.department = 'Computer Science';
         insertData.role = 'Assistant Professor';
         insertData.year_handling = selectedYear; // Year that staff handles
-        insertData.section_handling = section; // Section that staff handles
         insertData.section_handling = section; // Section that staff handles
       }
 
@@ -379,24 +377,6 @@ export function SignUpScreen() {
           <div className="relative mb-6">
             <div className="absolute left-5 top-5 z-10">
               <Hash className="w-5 h-5 text-gray-400" />
-            </div>
-            <select
-              value={section}
-              onChange={(e) => setSection(e.target.value)}
-              className="input-3d w-full pl-14 pr-5 appearance-none"
-              required
-            >
-              <option value="A">Section A</option>
-              <option value="B">Section B</option>
-              <option value="C">Section C</option>
-              <option value="D">Section D</option>
-            </select>
-          </div>
-
-          {/* Section Selection */}
-          <div className="relative mb-6">
-            <div className="absolute left-5 top-5 z-10">
-              <Users className="w-5 h-5 text-gray-400" />
             </div>
             <select
               value={section}
