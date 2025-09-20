@@ -8,6 +8,7 @@ export function WelcomeScreen() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [regNo, setRegNo] = useState('');
+  const [selectedYear, setSelectedYear] = useState<number>(1);
   const [dbReady, setDbReady] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'testing' | 'connected' | 'failed'>('testing');
 
@@ -41,14 +42,14 @@ export function WelcomeScreen() {
         return;
       }
       navigate('/login', { 
-        state: { role, email, regNo }
+        state: { role, email, regNo, year: selectedYear }
       });
     }
   };
 
   const handleSignUp = (role: 'student' | 'staff') => {
     navigate('/signup', { 
-      state: { role }
+      state: { role, year: selectedYear }
     });
   };
 
@@ -132,6 +133,24 @@ export function WelcomeScreen() {
             />
           </div>
 
+          {/* Year Selection */}
+          <div className="relative mb-8">
+            <div className="absolute left-5 top-5 z-10">
+              <GraduationCap className="w-5 h-5 text-gray-400" />
+            </div>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+              className="input-3d w-full pl-14 pr-5 appearance-none"
+              required
+            >
+              <option value={1}>1st Year</option>
+              <option value={2}>2nd Year</option>
+              <option value={3}>3rd Year</option>
+              <option value={4}>4th Year</option>
+            </select>
+          </div>
+
           <p className="text-center text-gray-700 font-semibold mb-4">
             Select Login Type:
           </p>
@@ -190,9 +209,10 @@ export function WelcomeScreen() {
           <div className="mt-6 card-3d p-4">
             <p className="text-white text-sm font-semibold mb-2">Sample Credentials:</p>
             <div className="text-blue-100 text-xs space-y-1">
-              <p><strong>Student:</strong> john.doe@university.edu / 2023001</p>
-              <p><strong>Staff:</strong> john.smith@university.edu / EMP001</p>
+              <p><strong>Student:</strong> john.doe@university.edu / 2023001 / 3rd Year</p>
+              <p><strong>Staff:</strong> john.smith@university.edu / EMP001 / 1st Year</p>
               <p><strong>Admin:</strong> Available after clicking Admin Login</p>
+              <p><strong>Note:</strong> Select the correct year for your class</p>
             </div>
           </div>
         )}

@@ -16,6 +16,7 @@ export function SignUpScreen() {
   const [regNo, setRegNo] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [selectedYear, setSelectedYear] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [showBiometricSetup, setShowBiometricSetup] = useState(false);
@@ -64,6 +65,11 @@ export function SignUpScreen() {
     
     if (!phone.trim() || phone.length < 10) {
       alert('Please enter a valid phone number');
+      return false;
+    }
+    
+    if (!selectedYear || selectedYear < 1 || selectedYear > 4) {
+      alert('Please select a valid year (1st, 2nd, 3rd, or 4th)');
       return false;
     }
     
@@ -170,11 +176,12 @@ export function SignUpScreen() {
 
       // Add phone for staff, year for students
       if (role === 'student') {
-        insertData.year = 1; // Default year for new students
+        insertData.year = selectedYear; // Selected year during signup
       } else {
         insertData.phone = phone.trim();
         insertData.department = 'Computer Science';
         insertData.role = 'Assistant Professor';
+        insertData.year_handling = selectedYear; // Year that staff handles
       }
 
 
@@ -320,6 +327,24 @@ export function SignUpScreen() {
               onChange={(e) => setEmail(e.target.value)}
               className="input-3d w-full pl-14 pr-5"
             />
+          </div>
+
+          {/* Year Selection */}
+          <div className="relative mb-6">
+            <div className="absolute left-5 top-5 z-10">
+              <GraduationCap className="w-5 h-5 text-gray-400" />
+            </div>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+              className="input-3d w-full pl-14 pr-5 appearance-none"
+              required
+            >
+              <option value={1}>1st Year</option>
+              <option value={2}>2nd Year</option>
+              <option value={3}>3rd Year</option>
+              <option value={4}>4th Year</option>
+            </select>
           </div>
 
           <div className="relative mb-8">

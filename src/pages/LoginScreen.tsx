@@ -16,6 +16,7 @@ export function LoginScreen() {
   const [adminCode, setAdminCode] = useState('');
   const [collegeId, setCollegeId] = useState(initialRegNo || '');
   const [emailOrPhone, setEmailOrPhone] = useState(initialEmail || '');
+  const [selectedYear, setSelectedYear] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [showBiometricAuth, setShowBiometricAuth] = useState(false);
@@ -186,11 +187,12 @@ export function LoginScreen() {
           return;
         }
 
-        // Check if student exists by reg_no
+        // Check if student exists by reg_no and year
         const { data: student, error } = await supabase
           .from('students')
           .select('*')
           .eq('reg_no', parseInt(collegeId))
+          .eq('year', selectedYear)
           .maybeSingle();
 
         if (error) {
@@ -202,7 +204,7 @@ export function LoginScreen() {
 
         // If student not found, show error
         if (!student) {
-          alert(`Student Not Found: No student found with registration number ${regNumber}. Please contact admin to register.`);
+          alert(`Student Not Found: No ${getYearText(selectedYear)} student found with registration number ${regNumber}. Please check your year selection or contact admin.`);
           setLoading(false);
           return;
         }
@@ -253,11 +255,13 @@ export function LoginScreen() {
         }
 
       } else if (role === 'staff') {
+        // Check if staff exists by employee_id and year_handling
         const { data: staff, error } = await supabase
           .from('staff')
           .select('*')
           .eq('employee_id', collegeId)
           .eq('email', emailOrPhone)
+          .eq('year_handling', selectedYear)
           .eq('is_active', true)
           .maybeSingle();
 
@@ -269,7 +273,7 @@ export function LoginScreen() {
         }
 
         if (!staff) {
-          alert('Authentication Failed: Staff not found in database. Please check your credentials.\n\nFor demo staff: Use employee_id: EMP001 and email: john.smith@university.edu');
+          alert(`Authentication Failed: No ${getYearText(selectedYear)} staff found with these credentials. Please check your year selection and credentials.`);
           setLoading(false);
           return;
         }
@@ -361,6 +365,16 @@ export function LoginScreen() {
       
       console.error('Login error:', error);
       alert(`Error: Login failed: ${error.message || 'Please try again.'}`);
+    }
+  };
+
+  const getYearText = (year: number): string => {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
     }
   };
 
@@ -467,6 +481,24 @@ export function LoginScreen() {
                 />
               </div>
               
+              {/* Year Selection */}
+              <div className="relative mb-6">
+                <div className="absolute left-5 top-5 z-10">
+                  <GraduationCap className="w-5 h-5 text-gray-400" />
+                </div>
+                <select
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                  className="w-full pl-14 pr-5 py-4 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+                  required
+                >
+                  <option value={1}>1st Year {role === 'student' ? 'Student' : 'Staff'}</option>
+                  <option value={2}>2nd Year {role === 'student' ? 'Student' : 'Staff'}</option>
+                  <option value={3}>3rd Year {role === 'student' ? 'Student' : 'Staff'}</option>
+                  <option value={4}>4th Year {role === 'student' ? 'Student' : 'Staff'}</option>
+                </select>
+              </div>
+              
               <div className="relative mb-8">
                 <div className="absolute left-5 top-5 z-10">
                   <Lock className="w-5 h-5 text-gray-400" />
@@ -486,12 +518,14 @@ export function LoginScreen() {
                   <div className="text-blue-700 text-xs mt-1 space-y-1">
                     <p><strong>Email:</strong> john.doe@university.edu</p>
                     <p><strong>Reg No:</strong> 2023001</p>
+                    <p><strong>Year:</strong> Select your current year</p>
                   </div>
                 )}
                 {role === 'staff' && (
                   <div className="text-blue-700 text-xs mt-1 space-y-1">
                     <p><strong>Email:</strong> john.smith@university.edu</p>
                     <p><strong>Employee ID:</strong> EMP001</p>
+                    <p><strong>Year:</strong> Select year you handle</p>
                   </div>
                 )}
               </div>

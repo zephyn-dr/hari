@@ -69,10 +69,11 @@ export function StudentAnalyzer() {
     try {
       console.log('📊 Loading student analytics for staff:', currentStaff.name);
 
-      // Get all students
+      // Get students from the same year that staff handles
       const { data: studentsData, error: studentsError } = await supabase
         .from('students')
         .select('*')
+        .eq('year', currentStaff.year_handling || 1)
         .eq('is_active', true);
 
       if (studentsError) throw studentsError;
@@ -151,6 +152,7 @@ export function StudentAnalyzer() {
 
       console.log('✅ Student analytics loaded:', {
         totalStudents: analytics.length,
+        year: currentStaff.year_handling || 1,
         stats: newStats
       });
 
@@ -239,7 +241,7 @@ export function StudentAnalyzer() {
           Student Performance Analyzer
         </h3>
         <p className="text-gray-600">
-          Analyzing students based on your assessments and overall performance
+          Analyzing {currentStaff.year_handling ? getYearText(currentStaff.year_handling) : ''} students based on your assessments and overall performance
         </p>
       </div>
 
@@ -414,4 +416,14 @@ export function StudentAnalyzer() {
       </div>
     </div>
   );
+
+  function getYearText(year: number): string {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
+    }
+  }
 }

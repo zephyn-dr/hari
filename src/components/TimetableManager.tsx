@@ -35,6 +35,7 @@ export function TimetableManager() {
     staff_name: '',
     classroom_no: '',
     qr_enabled: false,
+    year: 1,
   });
 
   useEffect(() => {
@@ -61,7 +62,11 @@ export function TimetableManager() {
 
       if (!error && data) {
         setCurrentStaff(data);
-        setFormData(prev => ({ ...prev, staff_name: data.name }));
+        setFormData(prev => ({ 
+          ...prev, 
+          staff_name: data.name,
+          year: data.year_handling || 1
+        }));
       }
     } catch (error) {
       console.error('Failed to load current staff:', error);
@@ -105,6 +110,7 @@ export function TimetableManager() {
         ...formData,
         staff_id: currentStaff.id,
         staff_name: currentStaff.name, // Ensure staff name is current user's name
+        year: currentStaff.year_handling || 1, // Set year based on staff's handling year
       };
 
       if (editingId) {
@@ -227,7 +233,10 @@ export function TimetableManager() {
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-2xl font-bold text-gray-900">My Timetable Management</h3>
-          <p className="text-gray-600">Staff: {currentStaff.name} ({currentStaff.employee_id})</p>
+          <p className="text-gray-600">
+            Staff: {currentStaff.name} ({currentStaff.employee_id}) • 
+            <strong>QR Code Access:</strong> When you enable QR Code for a timetable, it becomes available to all {getYearText(currentStaff?.year_handling || 1)} students in your class.
+          </p>
         </div>
         <button
           onClick={() => setShowForm(true)}
@@ -386,7 +395,7 @@ export function TimetableManager() {
                     {timetable.subject}
                   </h4>
                   <p className="text-sm text-gray-600">
-                    Available to ALL students in the system
+                    Available to all {getYearText(currentStaff?.year_handling || 1)} students
                   </p>
                 </div>
                 <div className="flex space-x-2">
@@ -438,7 +447,7 @@ export function TimetableManager() {
               {timetable.qr_enabled && timetable.qr_code && (
                 <div className="mt-4 p-3 bg-green-50 rounded-lg">
                   <p className="text-sm text-green-800">
-                    <strong>✅ QR Available for ALL Students:</strong> {timetable.qr_code}
+                    <strong>✅ QR Available for {getYearText(currentStaff?.year_handling || 1)} Students:</strong> {timetable.qr_code}
                   </p>
                 </div>
               )}
@@ -448,4 +457,14 @@ export function TimetableManager() {
       </div>
     </div>
   );
+
+  function getYearText(year: number): string {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
+    }
+  }
 }
