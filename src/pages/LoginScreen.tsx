@@ -345,7 +345,7 @@ export function LoginScreen() {
       if (!emailResult.success) {
         // Reset CAPTCHA on email failure
         setCaptchaToken('');
-        alert(`📧 Magic Link Email Failed: Could not send login link to ${emailOrPhone}. ${emailResult.error}`);
+        alert(`📧 Magic Link Email Failed: ${emailResult.error}\n\nPossible solutions:\n• Check your internet connection\n• Verify email address is correct\n• Try again in a few moments\n• Contact support if problem persists`);
         setLoading(false);
         return;
       }
@@ -356,7 +356,7 @@ export function LoginScreen() {
       localStorage.setItem('expectedRole', role); // Additional role backup
       
       // Show success message and stay on login page
-      alert(`📧 Magic Link Sent!\n\n✅ Login link sent to: ${emailOrPhone}\n👤 Recipient: ${userName}\n📨 From: ZENIX Attendance System\n\n🔗 Click the link in your email to login\n📱 Works on mobile browsers: Chrome, Safari, Google\n\n⚠️ Note: After clicking the email link, you'll be redirected to your dashboard automatically.`);
+      alert(`📧 Magic Link Sent Successfully!\n\n✅ Login link sent to: ${emailOrPhone}\n👤 Name: ${userName}\n🎓 Year: ${verifiedUser.year || verifiedUser.year_handling || 'N/A'}\n📧 From: ZENIX Attendance System\n\n🔗 Check your email and click the login link\n📱 Works on all devices and browsers\n\n⚠️ The link will redirect you to your dashboard automatically.`);
       
       // Don't navigate away - let user check their email
       setLoading(false);

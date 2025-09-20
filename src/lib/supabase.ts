@@ -277,9 +277,6 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       console.log('📧 To:', email);
       console.log('👤 User:', userName);
       console.log('🎭 Role:', role);
-        const welcomeYear = localStorage.getItem('welcomePageYear');
-        const currentYear = localStorage.getItem('currentYear');
-        const finalYear = urlYear || currentYear || welcomeYear || storedYear || '1';
       
       // Enhanced URL detection for localhost and production
       const currentOrigin = window.location.origin;
@@ -290,14 +287,14 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       // Construct robust redirect URL with explicit Vercel handling
       let callbackUrl;
       if (isVercel || currentOrigin.includes('hari-sandy-pi.vercel.app')) {
-        callbackUrl = `https://hari-sandy-pi.vercel.app/dashboard?role=${role}`;
+        callbackUrl = `https://hari-sandy-pi.vercel.app/auth/callback?role=${role}`;
       } else if (isNetlify) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/auth/callback?role=${role}`;
       } else if (isLocalhost) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/auth/callback?role=${role}`;
       } else {
         // Fallback for other environments
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/auth/callback?role=${role}`;
       }
       
       console.log('🌍 Environment:', isLocalhost ? 'Development (localhost)' : isVercel ? 'Production (Vercel)' : isNetlify ? 'Production (Netlify)' : 'Production');
@@ -310,7 +307,7 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       const { error } = await supabase.auth.signInWithOtp({
         email: email,
         options: {
-          shouldCreateUser: true, // Allow user creation for OTP to work
+          shouldCreateUser: false, // Don't create new users via magic link
           captchaToken: import.meta.env.PROD ? captchaToken : undefined, // Only use CAPTCHA in production
           redirectTo: callbackUrl,
           data: {
@@ -336,6 +333,12 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
         }
         if (error.message?.includes('rate limit')) {
           throw new Error('Too many requests. Please wait a moment before trying again.');
+        }
+        if (error.message?.includes('User not found')) {
+          throw new Error('Account not found. Please sign up first or check your credentials.');
+        }
+        if (error.message?.includes('Email not confirmed')) {
+          throw new Error('Please check your email and click the confirmation link first.');
         }
         throw error;
       }

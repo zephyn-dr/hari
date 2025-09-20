@@ -33,9 +33,6 @@
    https://hari-sandy-pi.vercel.app/auth/callback
    https://hari-sandy-pi.vercel.app/dashboard
    https://hari-sandy-pi.vercel.app/**
-   https://sage-capybara-288448.netlify.app/auth/callback
-   https://sage-capybara-288448.netlify.app/dashboard
-   https://sage-capybara-288448.netlify.app/**
    http://localhost:5173/auth/callback
    http://localhost:5173/dashboard
    http://localhost:5173/**
