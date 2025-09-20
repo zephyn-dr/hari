@@ -12,6 +12,7 @@
     "@simplewebauthn/server": "^13.1.2",
     "@supabase/supabase-js": "^2.56.0",
     "@types/file-saver": "^2.0.7",
+    "@types/node": "^24.5.2",
     "file-saver": "^2.0.5",
     "html2canvas": "^1.4.1",
     "html5-qrcode": "^2.3.8",

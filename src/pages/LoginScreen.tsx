@@ -17,13 +17,6 @@ export function LoginScreen() {
   const [adminCode, setAdminCode] = useState('');
   const [collegeId, setCollegeId] = useState(initialRegNo || '');
   const [emailOrPhone, setEmailOrPhone] = useState(initialEmail || '');
-  const [selectedYear, setSelectedYear] = useState<number>(() => {
-    // Priority order: URL state > localStorage > default
-    return passedYear || initialYear || 
-           parseInt(localStorage.getItem('welcomePageYear') || '1') || 
-           parseInt(localStorage.getItem('selectedYear') || '1') || 
-           1;
-  });
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [showBiometricAuth, setShowBiometricAuth] = useState(false);
@@ -38,24 +31,6 @@ export function LoginScreen() {
   }, []);
 
   // Update localStorage whenever year changes
-  useEffect(() => {
-    localStorage.setItem('selectedYear', selectedYear.toString());
-    localStorage.setItem('currentYear', selectedYear.toString());
-    console.log('🎓 LoginScreen: Year updated to:', selectedYear);
-  }, [selectedYear]);
-
-  // Debug logging to track year selection
-  useEffect(() => {
-    console.log('🎓 LoginScreen mounted with role:', role);
-    console.log('🎓 LoginScreen location state:', location.state);
-    console.log('🎓 LoginScreen year state:', {
-      passedYear,
-      initialYear,
-      selectedYear,
-      welcomePageYear: localStorage.getItem('welcomePageYear'),
-      storedYear: localStorage.getItem('selectedYear')
-    });
-  }, [selectedYear, passedYear, initialYear]);
   const getRoleTitle = () => {
     switch (role) {
       case 'student':
@@ -108,19 +83,16 @@ export function LoginScreen() {
   const handleGoogleLogin = async () => {
     try {
       console.log('🔄 Starting Google OAuth login...');
-      console.log('🎓 Current selected year for OAuth:', selectedYear);
       
       // Get current origin for redirect
       const currentOrigin = window.location.origin;
-      const callbackUrl = `${currentOrigin}/auth/callback?role=${role}&year=${selectedYear}`;
+      const callbackUrl = `${currentOrigin}/auth/callback?role=${role}`;
       
       console.log('🔗 OAuth callback URL:', callbackUrl);
       
       // Store role before OAuth to preserve it
       localStorage.setItem('expectedRole', role);
       localStorage.setItem('userRole', role);
-      localStorage.setItem('selectedYear', selectedYear.toString());
-      localStorage.setItem('oauthYear', selectedYear.toString());
       
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -128,7 +100,6 @@ export function LoginScreen() {
           redirectTo: callbackUrl,
           queryParams: {
             role: role,
-            year: selectedYear.toString(),
             access_type: 'offline',
             prompt: 'consent',
           },
@@ -136,10 +107,7 @@ export function LoginScreen() {
             role: role,
             user_role: role,
             login_role: role,
-            expected_role: role,
-            selected_year: selectedYear,
-            user_year: selectedYear,
-            login_year: selectedYear
+            expected_role: role
           }
         }
       });
@@ -224,12 +192,12 @@ export function LoginScreen() {
           return;
         }
 
-        // Check if student exists by reg_no and year
+        // Check if student exists by reg_no and email
         const { data: student, error } = await supabase
           .from('students')
           .select('*')
           .eq('reg_no', parseInt(collegeId))
-          .eq('year', selectedYear)
+          .eq('email', emailOrPhone)
           .maybeSingle();
 
         if (error) {
@@ -241,17 +209,11 @@ export function LoginScreen() {
 
         // If student not found, show error
         if (!student) {
-          alert(`Student Not Found: No ${getYearText(selectedYear)} student found with registration number ${regNumber}. Please check your year selection or contact admin.`);
+          alert(`Student Not Found: No student found with registration number ${regNumber} and email ${emailOrPhone}. Please check your credentials or contact admin.`);
           setLoading(false);
           return;
         }
 
-        // Check if the email matches the student record
-        if (student.email !== emailOrPhone) {
-          alert('Email Mismatch: The email address does not match the registration number. Please use the correct email.');
-          setLoading(false);
-          return;
-        }
 
         // Check if student is active
         if (!student.is_active) {
@@ -260,7 +222,7 @@ export function LoginScreen() {
           return;
         }
 
-        console.log('Student found and verified:', student.name);
+        console.log('Student found and verified:', student.name, `${getYearText(student.year)} - Section ${student.section}`);
         
         // Validate device before proceeding
         const deviceValidationResult = await deviceValidation.validateDeviceLogin(
@@ -292,13 +254,12 @@ export function LoginScreen() {
         }
 
       } else if (role === 'staff') {
-        // Check if staff exists by employee_id and year_handling
+        // Check if staff exists by employee_id and email
         const { data: staff, error } = await supabase
           .from('staff')
           .select('*')
           .eq('employee_id', collegeId)
           .eq('email', emailOrPhone)
-          .eq('year_handling', selectedYear)
           .eq('is_active', true)
           .maybeSingle();
 
@@ -310,12 +271,12 @@ export function LoginScreen() {
         }
 
         if (!staff) {
-          alert(`Authentication Failed: No ${getYearText(selectedYear)} staff found with these credentials. Please check your year selection and credentials.`);
+          alert(`Authentication Failed: No staff found with employee ID ${collegeId} and email ${emailOrPhone}. Please check your credentials.`);
           setLoading(false);
           return;
         }
 
-        console.log('Staff found and verified:', staff.name);
+        console.log('Staff found and verified:', staff.name, `Handles ${getYearText(staff.year_handling)} - Section ${staff.section_handling}`);
         
         // Validate device before proceeding
         const deviceValidationResult = await deviceValidation.validateDeviceLogin(
@@ -356,7 +317,7 @@ export function LoginScreen() {
           .from('students')
           .select('name')
           .eq('reg_no', parseInt(collegeId))
-          .eq('year', selectedYear)
+          .eq('email', emailOrPhone)
           .single();
         userName = studentData?.name || '';
         verifiedUser = studentData;
@@ -365,7 +326,7 @@ export function LoginScreen() {
           .from('staff')
           .select('name')
           .eq('employee_id', collegeId)
-          .eq('year_handling', selectedYear)
+          .eq('email', emailOrPhone)
           .single();
         userName = staffData?.name || '';
         verifiedUser = staffData;
@@ -378,7 +339,7 @@ export function LoginScreen() {
       }
 
       // Send OTP email with ZENIX branding
-      console.log('📧 Sending Magic Link to verified user:', { email: emailOrPhone, name: userName, role, year: selectedYear });
+      console.log('📧 Sending Magic Link to verified user:', { email: emailOrPhone, name: userName, role });
       const emailResult = await sendMagicLinkEmail(emailOrPhone, role, userName, captchaToken);
       
       if (!emailResult.success) {
@@ -393,8 +354,6 @@ export function LoginScreen() {
       localStorage.setItem('userRole', role);
       localStorage.setItem('userEmail', emailOrPhone);
       localStorage.setItem('expectedRole', role); // Additional role backup
-      localStorage.setItem('selectedYear', selectedYear.toString()); // Store selected year
-      localStorage.setItem('loginYear', selectedYear.toString()); // Additional backup
       
       // Show success message and stay on login page
       alert(`📧 Magic Link Sent!\n\n✅ Login link sent to: ${emailOrPhone}\n👤 Recipient: ${userName}\n📨 From: ZENIX Attendance System\n\n🔗 Click the link in your email to login\n📱 Works on mobile browsers: Chrome, Safari, Google\n\n⚠️ Note: After clicking the email link, you'll be redirected to your dashboard automatically.`);
@@ -527,27 +486,9 @@ export function LoginScreen() {
                   type="email"
                   placeholder="Email Address"
                   value={emailOrPhone || ''}
-                  readOnly
-                  className="w-full pl-14 pr-5 py-4 bg-gray-100 border border-gray-200 rounded-xl text-base text-gray-600"
+                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  className="input-3d w-full pl-14 pr-5"
                 />
-              </div>
-              
-              {/* Year Selection */}
-              <div className="relative mb-6">
-                <div className="absolute left-5 top-5 z-10">
-                  <GraduationCap className="w-5 h-5 text-gray-400" />
-                </div>
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                  className="w-full pl-14 pr-5 py-4 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
-                  required
-                >
-                  <option value={1}>1st Year {role === 'student' ? 'Student' : 'Staff'}</option>
-                  <option value={2}>2nd Year {role === 'student' ? 'Student' : 'Staff'}</option>
-                  <option value={3}>3rd Year {role === 'student' ? 'Student' : 'Staff'}</option>
-                  <option value={4}>4th Year {role === 'student' ? 'Student' : 'Staff'}</option>
-                </select>
               </div>
               
               <div className="relative mb-8">
@@ -558,8 +499,8 @@ export function LoginScreen() {
                   type="text"
                   placeholder={role === 'student' ? 'Registration Number' : 'Employee ID'}
                   value={collegeId || ''}
-                  readOnly
-                  className="w-full pl-14 pr-5 py-4 bg-gray-100 border border-gray-200 rounded-xl text-base text-gray-600"
+                  onChange={(e) => setCollegeId(e.target.value)}
+                  className="input-3d w-full pl-14 pr-5"
                 />
               </div>
               
@@ -569,14 +510,12 @@ export function LoginScreen() {
                   <div className="text-blue-700 text-xs mt-1 space-y-1">
                     <p><strong>Email:</strong> john.doe@university.edu</p>
                     <p><strong>Reg No:</strong> 2023001</p>
-                    <p><strong>Year:</strong> Select your current year</p>
                   </div>
                 )}
                 {role === 'staff' && (
                   <div className="text-blue-700 text-xs mt-1 space-y-1">
                     <p><strong>Email:</strong> john.smith@university.edu</p>
                     <p><strong>Employee ID:</strong> EMP001</p>
-                    <p><strong>Year:</strong> Select year you handle</p>
                   </div>
                 )}
               </div>

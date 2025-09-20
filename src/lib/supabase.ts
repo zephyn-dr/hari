@@ -286,32 +286,26 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
       const isVercel = currentOrigin.includes('vercel.app');
       const isNetlify = currentOrigin.includes('netlify.app');
-      const selectedYear = localStorage.getItem('selectedYear') || '1';
       
       // Construct robust redirect URL with explicit Vercel handling
       let callbackUrl;
       if (isVercel || currentOrigin.includes('hari-sandy-pi.vercel.app')) {
-        callbackUrl = `https://hari-sandy-pi.vercel.app/dashboard?role=${role}&year=${selectedYear}`;
+        callbackUrl = `https://hari-sandy-pi.vercel.app/dashboard?role=${role}`;
       } else if (isNetlify) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
       } else if (isLocalhost) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
       } else {
         // Fallback for other environments
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
       }
       
       console.log('🌍 Environment:', isLocalhost ? 'Development (localhost)' : isVercel ? 'Production (Vercel)' : isNetlify ? 'Production (Netlify)' : 'Production');
       console.log('🔗 Callback URL:', callbackUrl);
-      console.log('🎓 Selected Year:', selectedYear);
       
       // Store role in localStorage before sending magic link
       localStorage.setItem('expectedRole', role);
       localStorage.setItem('userRole', role);
-        localStorage.setItem('selectedYear', finalYear);
-        localStorage.setItem('magicLinkYear', finalYear); // Store year specifically for magic link
-        localStorage.setItem('currentYear', finalYear); // Additional backup
-      localStorage.setItem('selectedYear', selectedYear); // Store year for magic link
       
       const { error } = await supabase.auth.signInWithOtp({
         email: email,
@@ -325,9 +319,6 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
             user_role: role, // Additional role field for backup
             login_role: role, // Triple backup for role
             expected_role: role, // Quadruple backup for role
-              selected_year: finalYear, // Store year in magic link data
-              user_year: finalYear, // Additional year backup
-              login_year: finalYear, // Triple backup for year
             magic_link_role: role, // Fifth backup specifically for magic links
             app_name: 'ZENIX',
             environment: isLocalhost ? 'localhost' : isVercel ? 'vercel' : isNetlify ? 'netlify' : 'production',

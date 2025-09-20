@@ -8,7 +8,6 @@ export function WelcomeScreen() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [regNo, setRegNo] = useState('');
-  const [selectedYear, setSelectedYear] = useState<number>(1);
   const [dbReady, setDbReady] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'testing' | 'connected' | 'failed'>('testing');
 
@@ -33,7 +32,7 @@ export function WelcomeScreen() {
   }, []);
 
   const handleLogin = (role: 'student' | 'staff' | 'admin') => {
-    console.log('🎯 WelcomeScreen: Navigating to login with:', { role, email, regNo, year: selectedYear });
+    console.log('🎯 WelcomeScreen: Navigating to login with:', { role, email, regNo });
     
     if (role === 'admin') {
       // Admin login doesn't need email/regNo validation
@@ -44,39 +43,21 @@ export function WelcomeScreen() {
         return;
       }
       
-      // Store selected year before navigation
-      localStorage.setItem('selectedYear', selectedYear.toString());
-      localStorage.setItem('welcomePageYear', selectedYear.toString());
-      localStorage.setItem('currentYear', selectedYear.toString());
-      
       navigate('/login', { 
         state: { 
           role, 
           email, 
-          regNo, 
-          year: selectedYear, 
-          selectedYear: selectedYear,
-          initialYear: selectedYear
+          regNo
         }
       });
     }
   };
 
   const handleSignUp = (role: 'student' | 'staff') => {
-    console.log('🎯 WelcomeScreen: Navigating to signup with:', { role, year: selectedYear });
-    
-    // Store selected year before navigation
-    localStorage.setItem('selectedYear', selectedYear.toString());
-    localStorage.setItem('welcomePageYear', selectedYear.toString());
-    localStorage.setItem('currentYear', selectedYear.toString());
+    console.log('🎯 WelcomeScreen: Navigating to signup with:', { role });
     
     navigate('/signup', { 
-      state: { 
-        role, 
-        year: selectedYear, 
-        selectedYear: selectedYear,
-        initialYear: selectedYear
-      }
+      state: { role }
     });
   };
 
@@ -158,24 +139,6 @@ export function WelcomeScreen() {
               onChange={(e) => setRegNo(e.target.value)}
               className="input-3d w-full pl-14 pr-5"
             />
-          </div>
-
-          {/* Year Selection */}
-          <div className="relative mb-8">
-            <div className="absolute left-5 top-5 z-10">
-              <GraduationCap className="w-5 h-5 text-gray-400" />
-            </div>
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-              className="input-3d w-full pl-14 pr-5 appearance-none"
-              required
-            >
-              <option value={1}>1st Year</option>
-              <option value={2}>2nd Year</option>
-              <option value={3}>3rd Year</option>
-              <option value={4}>4th Year</option>
-            </select>
           </div>
 
           <p className="text-center text-gray-700 font-semibold mb-4">
