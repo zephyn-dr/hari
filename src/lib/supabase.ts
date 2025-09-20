@@ -477,6 +477,7 @@ export async function initializeSampleData() {
         department: 'Computer Science',
         role: 'Professor',
         year_handling: 1, // Handles 1st year students
+        section_handling: 'A', // Handles Section A
       },
       {
         name: 'Dr. Sarah Johnson',
@@ -486,6 +487,7 @@ export async function initializeSampleData() {
         department: 'Computer Science',
         role: 'Associate Professor',
         year_handling: 3, // Handles 3rd year students
+        section_handling: 'B', // Handles Section B
       }
     ];
 
