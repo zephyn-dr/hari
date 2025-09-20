@@ -1,0 +1,20 @@
+# Enhanced redirects for robust SPA routing
+
+# Dashboard with query parameters (highest priority)
+/dashboard    /index.html   200
+/dashboard/*  /index.html   200
+# Specific auth routes (highest priority)
+/auth/callback    /index.html   200
+/auth/*           /index.html   200
+
+# Main application routes
+/welcome          /index.html   200
+/login            /index.html   200
+/signup           /index.html   200
+
+# Static assets should not redirect
+/assets/*         /assets/:splat 200
+/public/*         /public/:splat 200
+
+# API routes should not be redirected (if any)
+/api/*            /api/:splat   200
