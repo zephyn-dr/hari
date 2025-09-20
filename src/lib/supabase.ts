@@ -290,8 +290,8 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       
       // Construct robust redirect URL with explicit Vercel handling
       let callbackUrl;
-      if (isVercel || currentOrigin.includes('vercel-three-bice-33.vercel.app')) {
-        callbackUrl = `https://vercel-three-bice-33.vercel.app/dashboard?role=${role}&year=${selectedYear}`;
+      if (isVercel || currentOrigin.includes('hari-sandy-pi.vercel.app')) {
+        callbackUrl = `https://hari-sandy-pi.vercel.app/dashboard?role=${role}&year=${selectedYear}`;
       } else if (isNetlify) {
         callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
       } else if (isLocalhost) {

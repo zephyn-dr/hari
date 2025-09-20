@@ -2,7 +2,7 @@
 
 ## 🌐 **LIVE DEPLOYMENT**
 **Active Links:** 
-- **Vercel:** https://vercel-three-bice-33.vercel.app
+- **Vercel:** https://hari-sandy-pi.vercel.app
 - **Netlify:** https://sage-capybara-288448.netlify.app
 
 ## ⚙️ **CRITICAL SETUP - Netlify Environment Variables**
@@ -30,9 +30,9 @@
 1. In **Supabase Dashboard** → **Authentication** → **URL Configuration**
 2. Add to **Redirect URLs**:
    ```
-   https://vercel-three-bice-33.vercel.app/auth/callback
-   https://vercel-three-bice-33.vercel.app/dashboard
-   https://vercel-three-bice-33.vercel.app/**
+   https://hari-sandy-pi.vercel.app/auth/callback
+   https://hari-sandy-pi.vercel.app/dashboard
+   https://hari-sandy-pi.vercel.app/**
    https://sage-capybara-288448.netlify.app/auth/callback
    https://sage-capybara-288448.netlify.app/dashboard
    https://sage-capybara-288448.netlify.app/**
