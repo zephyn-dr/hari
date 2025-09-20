@@ -192,7 +192,7 @@ function App() {
           <SignUpScreen />
         } />
         <Route path="/dashboard" element={
-          session ? <Dashboard /> : <Navigate to="/welcome" replace />
+          <Dashboard />
         } />
         <Route path="/auth/callback" element={
           <AuthCallback />
@@ -214,27 +214,6 @@ function AuthCallback() {
     const handleCallback = async () => {
       try {
         console.log('🔄 Starting auth callback processing...');
-        
-        // Get year from URL parameters
-        const urlYear = searchParams.get('year');
-        const storedYear = localStorage.getItem('selectedYear');
-        const welcomeYear = localStorage.getItem('welcomePageYear');
-        const currentYear = localStorage.getItem('currentYear');
-        const magicLinkYear = localStorage.getItem('magicLinkYear');
-        const metadataYear = session.user.user_metadata?.selected_year || 
-                            session.user.user_metadata?.user_year ||
-                            session.user.user_metadata?.login_year;
-        const finalYear = urlYear || metadataYear || currentYear || magicLinkYear || welcomeYear || userYear || storedYear || '1';
-        
-        console.log('🎓 Year detection in callback:', {
-          urlYear,
-          storedYear,
-          welcomeYear,
-          currentYear,
-          magicLinkYear,
-          metadataYear,
-          finalYear
-        });
         
         setStatus('Verifying authentication...');
         setProgress(25);
@@ -288,15 +267,11 @@ function AuthCallback() {
         localStorage.setItem('userEmail', session.user.email || '');
         localStorage.setItem('authMethod', 'magic-link');
         localStorage.setItem('currentRole', role);
-        localStorage.setItem('selectedYear', finalYear);
-        localStorage.setItem('userYear', finalYear);
-        localStorage.setItem('currentYear', finalYear);
-        localStorage.setItem('dashboardYear', finalYear);
         
         setProgress(100);
         
         setTimeout(() => {
-          navigate(`/dashboard?role=${role}&year=${finalYear}`, { replace: true });
+          navigate(`/dashboard?role=${role}`, { replace: true });
         }, 1000);
         
       } catch (err) {

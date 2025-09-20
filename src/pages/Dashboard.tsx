@@ -35,16 +35,13 @@ export function Dashboard() {
   const [aiEnabled, setAiEnabled] = useState(false);
   const [activeAssessments, setActiveAssessments] = useState<any[]>([]);
   const [studentAiEnabled, setStudentAiEnabled] = useState(false);
+  const [error, setError] = useState<string>('');
   // Real-time subscription refs
   const statsSubscription = useRef<any>(null);
 
   useEffect(() => {
     // Optimize for concurrent usage
     optimizeConnection();
-    
-    // Check URL parameters first (highest priority for magic link redirects)
-    const urlRole = searchParams.get('role');
-    const urlYear = searchParams.get('year');
     
     // Get user info from localStorage
     const storedRole = localStorage.getItem('userRole');
@@ -53,12 +50,12 @@ export function Dashboard() {
     const magicLinkRole = localStorage.getItem('magicLinkRole');
     const storedEmail = localStorage.getItem('userEmail');
     const storedInfo = localStorage.getItem('userInfo'); // For admin users
-    const storedYear = localStorage.getItem('selectedYear');
-    const userYear = localStorage.getItem('userYear');
+    
+    // Check URL parameters for role (magic link redirects)
+    const urlRole = searchParams.get('role');
     
     // Enhanced role detection with URL parameter as highest priority
     const finalRole = urlRole || expectedRole || magicLinkRole || currentRole || storedRole;
-    const finalYear = urlYear || userYear || storedYear || '1';
     
     console.log('🎯 Dashboard role detection:', {
       urlRole,
@@ -67,11 +64,7 @@ export function Dashboard() {
       expectedRole,
       magicLinkRole,
       finalRole,
-      email: storedEmail,
-      urlYear,
-      storedYear,
-      userYear,
-      finalYear
+      email: storedEmail
     });
     
     if (!finalRole) {
@@ -93,8 +86,6 @@ export function Dashboard() {
     localStorage.setItem('userRole', finalRole);
     localStorage.setItem('currentRole', finalRole);
     localStorage.setItem('expectedRole', finalRole);
-    localStorage.setItem('selectedYear', finalYear);
-    localStorage.setItem('userYear', finalYear);
     
     // Check authentication method
     const method = localStorage.getItem('authMethod') || 'magic-link';
@@ -105,7 +96,7 @@ export function Dashboard() {
       setUserInfo(JSON.parse(storedInfo));
     } else if (storedEmail) {
       // For student/staff, we'll load from database
-      loadUserByEmail(finalRole, storedEmail, parseInt(finalYear));
+      loadUserByEmail(finalRole, storedEmail);
     }
     
     loadStats();
@@ -255,33 +246,28 @@ export function Dashboard() {
     }
   };
 
-  const loadUserByEmail = async (role: string, email: string, year: number) => {
+  const loadUserByEmail = async (role: string, email: string) => {
     try {
       const tableName = role === 'student' ? 'students' : 'staff';
       
-      let query = supabase
+      const { data, error } = await supabase
         .from(tableName)
         .select('*')
-        .eq('email', email);
-      
-      // Add year filtering
-      if (role === 'student') {
-        query = query.eq('year', year);
-      } else if (role === 'staff') {
-        query = query.eq('year_handling', year);
-      }
-      
-      const { data, error } = await query.single();
+        .eq('email', email)
+        .eq('is_active', true)
+        .single();
       
       if (!error && data) {
         setUserInfo(data);
         setUserData(data);
-        console.log(`✅ User loaded for ${getYearText(year)}:`, data.name);
+        console.log(`✅ User loaded:`, data.name, `(${getYearText(data.year || data.year_handling || 1)} - Section ${data.section || data.section_handling || 'A'})`);
       } else {
-        console.error(`❌ Failed to load ${role} for year ${year}:`, error);
+        console.error(`❌ Failed to load ${role}:`, error);
+        setError(`Failed to load user data: ${error?.message || 'Unknown error'}`);
       }
     } catch (error) {
       console.error('Failed to load user by email:', error);
+      setError(`Network error: ${(error as Error).message}`);
     }
   };
   
@@ -564,9 +550,6 @@ export function Dashboard() {
                   className="btn-3d btn-student flex items-center px-6 py-3"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Set Up Biometric
-                </button>
-              )}
             </div>
 
             {biometricCredentials.length > 0 ? (
@@ -580,6 +563,24 @@ export function Dashboard() {
                   <div key={credential.credential_id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                     <div>
                       <p className="font-medium text-gray-900">
+    {/* Error Display */}
+    {error && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+        <div className="bg-red-50 border-l-4 border-red-400 p-4">
+          <p className="text-red-700">⚠️ {error}</p>
+          <button
+            onClick={() => {
+              setError('');
+              window.location.reload();
+            }}
+            className="mt-2 px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )}
+
                         Biometric Credential
                       </p>
                       <p className="text-sm text-gray-600">

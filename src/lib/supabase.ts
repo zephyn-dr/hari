@@ -281,12 +281,12 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       // Enhanced URL detection for localhost and production
       const currentOrigin = window.location.origin;
       const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
-      const isVercel = currentOrigin.includes('vercel.app');
+      const isVercel = currentOrigin.includes('vercel.app') || currentOrigin.includes('hari-sandy-pi.vercel.app');
       const isNetlify = currentOrigin.includes('netlify.app');
       
       // Construct robust redirect URL with explicit Vercel handling
       let callbackUrl;
-      if (isVercel || currentOrigin.includes('hari-sandy-pi.vercel.app')) {
+      if (isVercel) {
         callbackUrl = `https://hari-sandy-pi.vercel.app/auth/callback?role=${role}`;
       } else if (isNetlify) {
         callbackUrl = `${currentOrigin}/auth/callback?role=${role}`;
