@@ -550,6 +550,9 @@ export function Dashboard() {
                   className="btn-3d btn-student flex items-center px-6 py-3"
                 >
                   <Plus className="w-4 h-4 mr-2" />
+                  Setup Biometric
+                </button>
+              )}
             </div>
 
             {biometricCredentials.length > 0 ? (
@@ -563,24 +566,6 @@ export function Dashboard() {
                   <div key={credential.credential_id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                     <div>
                       <p className="font-medium text-gray-900">
-    {/* Error Display */}
-    {error && (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
-        <div className="bg-red-50 border-l-4 border-red-400 p-4">
-          <p className="text-red-700">⚠️ {error}</p>
-          <button
-            onClick={() => {
-              setError('');
-              window.location.reload();
-            }}
-            className="mt-2 px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    )}
-
                         Biometric Credential
                       </p>
                       <p className="text-sm text-gray-600">
@@ -615,6 +600,24 @@ export function Dashboard() {
                 </p>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Error Display */}
+        {error && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+            <div className="bg-red-50 border-l-4 border-red-400 p-4">
+              <p className="text-red-700">⚠️ {error}</p>
+              <button
+                onClick={() => {
+                  setError('');
+                  window.location.reload();
+                }}
+                className="mt-2 px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700"
+              >
+                Retry
+              </button>
+            </div>
           </div>
         )}
 
@@ -1228,6 +1231,14 @@ function StaffDashboard({ userData }: { userData: any }) {
           </button>
         </div>
       </div>
+
+      {/* Mini AI Assistant for Staff */}
+      <MiniAI 
+        userRole="staff" 
+        isEnabled={true}
+        userInfo={userData}
+        onCreateAssessment={handleAIAssessmentSuggestion}
+      />
     </div>
   );
 }
