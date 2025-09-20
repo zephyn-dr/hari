@@ -433,21 +433,21 @@ export async function initializeSampleData() {
         name: 'John Doe',
         reg_no: 2023001,
         email: 'john.doe@university.edu',
-        year: 3,
+        year: 3, // 3rd year student
         phone_no: 1234567890,
       },
       {
         name: 'Jane Smith',
         reg_no: 2023002,
         email: 'jane.smith@university.edu',
-        year: 3,
+        year: 1, // 1st year student
         phone_no: 1234567891,
       },
       {
         name: 'Mike Johnson',
         reg_no: 2023003,
         email: 'mike.johnson@university.edu',
-        year: 2,
+        year: 2, // 2nd year student
         phone_no: 1234567892,
       }
     ];
@@ -472,6 +472,7 @@ export async function initializeSampleData() {
         phone: '+1234567890',
         department: 'Computer Science',
         role: 'Professor',
+        year_handling: 1, // Handles 1st year students
       },
       {
         name: 'Dr. Sarah Johnson',
@@ -480,6 +481,7 @@ export async function initializeSampleData() {
         phone: '+1234567891',
         department: 'Computer Science',
         role: 'Associate Professor',
+        year_handling: 3, // Handles 3rd year students
       }
     ];
 

@@ -701,8 +701,16 @@ function StudentDashboard({ userData }: { userData: any }) {
   const loadTimetables = async () => {
     try {
       // Use optimized loading for better concurrent performance
-      const data = await loadTimetablesOptimized();
-      setTimetables(data);
+      const allData = await loadTimetablesOptimized();
+      
+      // Filter timetables by student's year
+      const studentYear = userData?.year || 1;
+      const filteredData = allData.filter(timetable => 
+        timetable.year === studentYear || !timetable.year // Include timetables without year for backward compatibility
+      );
+      
+      setTimetables(filteredData);
+      console.log(`📚 Loaded ${filteredData.length} timetables for ${getYearText(studentYear)} students`);
     } catch (error) {
       console.error('Failed to load timetables:', error);
     }
@@ -725,17 +733,29 @@ function StudentDashboard({ userData }: { userData: any }) {
     });
   };
 
+  const getYearText = (year: number): string => {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* All Available Timetables */}
       <div className="bg-white rounded-xl p-6 shadow-sm border">
         <h3 className="text-xl font-semibold mb-4 flex items-center">
           <Calendar className="w-6 h-6 mr-2 text-blue-600" />
-          Available Timetables
+          Available Timetables - {getYearText(userData?.year || 1)}
         </h3>
         
         {timetables.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No timetable entries found</p>
+          <p className="text-gray-500 text-center py-4">
+            No timetable entries found for {getYearText(userData?.year || 1)} students
+          </p>
         ) : (
           <div className="space-y-4">
             {timetables.map((timetable) => (
@@ -744,7 +764,7 @@ function StudentDashboard({ userData }: { userData: any }) {
                   <div>
                     <h4 className="font-semibold text-gray-900">{timetable.subject}</h4>
                     <p className="text-sm text-gray-600">
-                      {userData?.name || 'Student'} • Available to all students
+                      {userData?.name || 'Student'} • {getYearText(userData?.year || 1)} Class
                     </p>
                   </div>
                   {timetable.qr_enabled && (
@@ -970,6 +990,16 @@ function StaffDashboard({ userData }: { userData: any }) {
     setShowAssessmentManager(true);
   };
 
+  const getYearText = (year: number): string => {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Staff Info */}
@@ -980,7 +1010,7 @@ function StaffDashboard({ userData }: { userData: any }) {
           </div>
           <div className="ml-3">
             <p className="text-sm text-green-700">
-              <strong>Staff Dashboard:</strong> You can manage your own timetables. When you enable QR codes, they become available to ALL students in the system.
+              <strong>Staff Dashboard:</strong> You can manage your {getYearText(userData?.year_handling || 1)} class timetables. When you enable QR codes, they become available to all {getYearText(userData?.year_handling || 1)} students.
             </p>
           </div>
         </div>
@@ -1105,7 +1135,7 @@ function StaffDashboard({ userData }: { userData: any }) {
       <div className="bg-white rounded-xl p-6 shadow-sm border">
         <h3 className="text-xl font-semibold mb-4 flex items-center">
           <Calendar className="w-6 h-6 mr-2 text-green-600" />
-          My Class Sessions
+          My {getYearText(userData?.year_handling || 1)} Class Sessions
           {loading && (
             <div className="ml-2 w-4 h-4 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
           )}
@@ -1119,7 +1149,7 @@ function StaffDashboard({ userData }: { userData: any }) {
         
         {sessions.length === 0 ? (
           <p className="text-gray-500 text-center py-4">
-            {loading ? 'Loading sessions...' : 'No sessions found'}
+            {loading ? 'Loading sessions...' : `No sessions found for ${getYearText(userData?.year_handling || 1)}`}
           </p>
         ) : (
           <div className="space-y-3">
