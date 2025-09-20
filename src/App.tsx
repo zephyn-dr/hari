@@ -194,11 +194,23 @@ function AuthCallback() {
   const [status, setStatus] = useState('Processing secure login...');
   const [progress, setProgress] = useState(0);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   
   useEffect(() => {
     const handleCallback = async () => {
       try {
         console.log('🔄 Starting auth callback processing...');
+        
+        // Get year from URL parameters
+        const urlYear = searchParams.get('year');
+        const storedYear = localStorage.getItem('selectedYear');
+        const finalYear = urlYear || storedYear || '1';
+        
+        console.log('🎓 Year detection in callback:', {
+          urlYear,
+          storedYear,
+          finalYear
+        });
         
         setStatus('Verifying authentication...');
         setProgress(25);
@@ -252,11 +264,13 @@ function AuthCallback() {
         localStorage.setItem('userEmail', session.user.email || '');
         localStorage.setItem('authMethod', 'magic-link');
         localStorage.setItem('currentRole', role);
+        localStorage.setItem('selectedYear', finalYear);
+        localStorage.setItem('userYear', finalYear);
         
         setProgress(100);
         
         setTimeout(() => {
-          navigate('/dashboard', { replace: true });
+          navigate(`/dashboard?role=${role}&year=${finalYear}`, { replace: true });
         }, 1000);
         
       } catch (err) {

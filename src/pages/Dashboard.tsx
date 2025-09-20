@@ -44,6 +44,7 @@ export function Dashboard() {
     
     // Check URL parameters first (highest priority for magic link redirects)
     const urlRole = searchParams.get('role');
+    const urlYear = searchParams.get('year');
     
     // Get user info from localStorage
     const storedRole = localStorage.getItem('userRole');
@@ -52,9 +53,12 @@ export function Dashboard() {
     const magicLinkRole = localStorage.getItem('magicLinkRole');
     const storedEmail = localStorage.getItem('userEmail');
     const storedInfo = localStorage.getItem('userInfo'); // For admin users
+    const storedYear = localStorage.getItem('selectedYear');
+    const userYear = localStorage.getItem('userYear');
     
     // Enhanced role detection with URL parameter as highest priority
     const finalRole = urlRole || expectedRole || magicLinkRole || currentRole || storedRole;
+    const finalYear = urlYear || userYear || storedYear || '1';
     
     console.log('🎯 Dashboard role detection:', {
       urlRole,
@@ -63,7 +67,11 @@ export function Dashboard() {
       expectedRole,
       magicLinkRole,
       finalRole,
-      email: storedEmail
+      email: storedEmail,
+      urlYear,
+      storedYear,
+      userYear,
+      finalYear
     });
     
     if (!finalRole) {
@@ -85,6 +93,8 @@ export function Dashboard() {
     localStorage.setItem('userRole', finalRole);
     localStorage.setItem('currentRole', finalRole);
     localStorage.setItem('expectedRole', finalRole);
+    localStorage.setItem('selectedYear', finalYear);
+    localStorage.setItem('userYear', finalYear);
     
     // Check authentication method
     const method = localStorage.getItem('authMethod') || 'magic-link';
@@ -95,7 +105,7 @@ export function Dashboard() {
       setUserInfo(JSON.parse(storedInfo));
     } else if (storedEmail) {
       // For student/staff, we'll load from database
-      loadUserByEmail(finalRole, storedEmail);
+      loadUserByEmail(finalRole, storedEmail, parseInt(finalYear));
     }
     
     loadStats();
@@ -245,21 +255,43 @@ export function Dashboard() {
     }
   };
 
-  const loadUserByEmail = async (role: string, email: string) => {
+  const loadUserByEmail = async (role: string, email: string, year: number) => {
     try {
       const tableName = role === 'student' ? 'students' : 'staff';
-      const { data, error } = await supabase
+      
+      let query = supabase
         .from(tableName)
         .select('*')
-        .eq('email', email)
-        .single();
+        .eq('email', email);
+      
+      // Add year filtering
+      if (role === 'student') {
+        query = query.eq('year', year);
+      } else if (role === 'staff') {
+        query = query.eq('year_handling', year);
+      }
+      
+      const { data, error } = await query.single();
       
       if (!error && data) {
         setUserInfo(data);
         setUserData(data);
+        console.log(`✅ User loaded for ${getYearText(year)}:`, data.name);
+      } else {
+        console.error(`❌ Failed to load ${role} for year ${year}:`, error);
       }
     } catch (error) {
       console.error('Failed to load user by email:', error);
+    }
+  };
+  
+  const getYearText = (year: number): string => {
+    switch (year) {
+      case 1: return '1st Year';
+      case 2: return '2nd Year';
+      case 3: return '3rd Year';
+      case 4: return '4th Year';
+      default: return `${year} Year`;
     }
   };
 

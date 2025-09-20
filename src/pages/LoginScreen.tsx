@@ -354,6 +354,7 @@ export function LoginScreen() {
       localStorage.setItem('userRole', role);
       localStorage.setItem('userEmail', emailOrPhone);
       localStorage.setItem('expectedRole', role); // Additional role backup
+      localStorage.setItem('selectedYear', selectedYear.toString()); // Store selected year
       
       // Show success message and stay on login page
       alert(`📧 Magic Link Sent!\n\n✅ Login link sent to: ${emailOrPhone}\n👤 Recipient: ${userName}\n📨 From: ZENIX Attendance System\n\n🔗 Click the link in your email to login\n📱 Works on mobile browsers: Chrome, Safari, Google\n\n⚠️ Note: After clicking the email link, you'll be redirected to your dashboard automatically.`);

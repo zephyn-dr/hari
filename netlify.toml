@@ -8,12 +8,13 @@
   to = "/index.html"
   status = 200
   force = true
-  query = {role = ":role"}
+  query = {role = ":role", year = ":year"}
 
 [[redirects]]
   from = "/dashboard/*"
   to = "/index.html"
   status = 200
+  query = {role = ":role", year = ":year"}
   force = true
 
 [[redirects]]

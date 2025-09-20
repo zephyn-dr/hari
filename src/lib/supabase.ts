@@ -284,27 +284,30 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
       const isVercel = currentOrigin.includes('vercel.app');
       const isNetlify = currentOrigin.includes('netlify.app');
+      const selectedYear = localStorage.getItem('selectedYear') || '1';
       
       // Construct robust redirect URL with explicit Vercel handling
       let callbackUrl;
       if (isVercel || currentOrigin.includes('vercel-three-bice-33.vercel.app')) {
-        callbackUrl = `https://vercel-three-bice-33.vercel.app/dashboard?role=${role}`;
+        callbackUrl = `https://vercel-three-bice-33.vercel.app/dashboard?role=${role}&year=${selectedYear}`;
       } else if (isNetlify) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
       } else if (isLocalhost) {
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
       } else {
         // Fallback for other environments
-        callbackUrl = `${currentOrigin}/dashboard?role=${role}`;
+        callbackUrl = `${currentOrigin}/dashboard?role=${role}&year=${selectedYear}`;
       }
       
       console.log('🌍 Environment:', isLocalhost ? 'Development (localhost)' : isVercel ? 'Production (Vercel)' : isNetlify ? 'Production (Netlify)' : 'Production');
       console.log('🔗 Callback URL:', callbackUrl);
+      console.log('🎓 Selected Year:', selectedYear);
       
       // Store role in localStorage before sending magic link
       localStorage.setItem('expectedRole', role);
       localStorage.setItem('userRole', role);
       localStorage.setItem('magicLinkRole', role); // Additional backup for magic link
+      localStorage.setItem('selectedYear', selectedYear); // Store year for magic link
       
       const { error } = await supabase.auth.signInWithOtp({
         email: email,

@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    { 
+      "source": "/dashboard", 
+      "destination": "/index.html" 
+    },
+    { 
+      "source": "/auth/callback", 
+      "destination": "/index.html" 
+    },
+    { 
+      "source": "/(.*)", 
+      "destination": "/index.html" 
+    }
   ]
 }

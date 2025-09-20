@@ -41,6 +41,10 @@ export function WelcomeScreen() {
         alert('Please fill in both email and registration number');
         return;
       }
+      
+      // Store selected year before navigation
+      localStorage.setItem('selectedYear', selectedYear.toString());
+      
       navigate('/login', { 
         state: { role, email, regNo, year: selectedYear }
       });
@@ -48,6 +52,9 @@ export function WelcomeScreen() {
   };
 
   const handleSignUp = (role: 'student' | 'staff') => {
+    // Store selected year before navigation
+    localStorage.setItem('selectedYear', selectedYear.toString());
+    
     navigate('/signup', { 
       state: { role, year: selectedYear }
     });
