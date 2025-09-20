@@ -204,11 +204,21 @@ function AuthCallback() {
         // Get year from URL parameters
         const urlYear = searchParams.get('year');
         const storedYear = localStorage.getItem('selectedYear');
-        const finalYear = urlYear || storedYear || '1';
+        const welcomeYear = localStorage.getItem('welcomePageYear');
+        const currentYear = localStorage.getItem('currentYear');
+        const magicLinkYear = localStorage.getItem('magicLinkYear');
+        const metadataYear = session.user.user_metadata?.selected_year || 
+                            session.user.user_metadata?.user_year ||
+                            session.user.user_metadata?.login_year;
+        const finalYear = urlYear || metadataYear || currentYear || magicLinkYear || welcomeYear || userYear || storedYear || '1';
         
         console.log('🎓 Year detection in callback:', {
           urlYear,
           storedYear,
+          welcomeYear,
+          currentYear,
+          magicLinkYear,
+          metadataYear,
           finalYear
         });
         
@@ -266,6 +276,8 @@ function AuthCallback() {
         localStorage.setItem('currentRole', role);
         localStorage.setItem('selectedYear', finalYear);
         localStorage.setItem('userYear', finalYear);
+        localStorage.setItem('currentYear', finalYear);
+        localStorage.setItem('dashboardYear', finalYear);
         
         setProgress(100);
         

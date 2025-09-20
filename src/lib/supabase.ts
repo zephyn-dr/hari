@@ -277,11 +277,15 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       console.log('📧 To:', email);
       console.log('👤 User:', userName);
       console.log('🎭 Role:', role);
-      console.log('🤖 Turnstile Token:', captchaToken ? 'Present' : 'Missing');
+        const welcomeYear = localStorage.getItem('welcomePageYear');
+        const currentYear = localStorage.getItem('currentYear');
+        const finalYear = urlYear || currentYear || welcomeYear || storedYear || '1';
       
       // Enhanced URL detection for localhost and production
       const currentOrigin = window.location.origin;
       const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
+          welcomeYear,
+          currentYear,
       const isVercel = currentOrigin.includes('vercel.app');
       const isNetlify = currentOrigin.includes('netlify.app');
       const selectedYear = localStorage.getItem('selectedYear') || '1';
@@ -306,7 +310,9 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       // Store role in localStorage before sending magic link
       localStorage.setItem('expectedRole', role);
       localStorage.setItem('userRole', role);
-      localStorage.setItem('magicLinkRole', role); // Additional backup for magic link
+        localStorage.setItem('selectedYear', finalYear);
+        localStorage.setItem('magicLinkYear', finalYear); // Store year specifically for magic link
+        localStorage.setItem('currentYear', finalYear); // Additional backup
       localStorage.setItem('selectedYear', selectedYear); // Store year for magic link
       
       const { error } = await supabase.auth.signInWithOtp({
@@ -321,6 +327,9 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
             user_role: role, // Additional role field for backup
             login_role: role, // Triple backup for role
             expected_role: role, // Quadruple backup for role
+              selected_year: finalYear, // Store year in magic link data
+              user_year: finalYear, // Additional year backup
+              login_year: finalYear, // Triple backup for year
             magic_link_role: role, // Fifth backup specifically for magic links
             app_name: 'ZENIX',
             environment: isLocalhost ? 'localhost' : isVercel ? 'vercel' : isNetlify ? 'netlify' : 'production',

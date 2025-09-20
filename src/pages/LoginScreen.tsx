@@ -10,13 +10,19 @@ import { deviceValidation } from '../lib/deviceValidation';
 export function LoginScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { role, email: initialEmail, regNo: initialRegNo } = location.state || {};
+  const { role, email: initialEmail, regNo: initialRegNo, year: initialYear, selectedYear: passedYear } = location.state || {};
   
   const [adminName, setAdminName] = useState('');
   const [adminCode, setAdminCode] = useState('');
   const [collegeId, setCollegeId] = useState(initialRegNo || '');
   const [emailOrPhone, setEmailOrPhone] = useState(initialEmail || '');
-  const [selectedYear, setSelectedYear] = useState<number>(1);
+  const [selectedYear, setSelectedYear] = useState<number>(() => {
+    // Priority order: URL state > localStorage > default
+    return passedYear || initialYear || 
+           parseInt(localStorage.getItem('welcomePageYear') || '1') || 
+           parseInt(localStorage.getItem('selectedYear') || '1') || 
+           1;
+  });
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [showBiometricAuth, setShowBiometricAuth] = useState(false);
@@ -30,6 +36,22 @@ export function LoginScreen() {
     checkWebAuthnSupport().then(setBiometricSupport);
   }, []);
 
+  // Update localStorage whenever year changes
+  useEffect(() => {
+    localStorage.setItem('selectedYear', selectedYear.toString());
+    localStorage.setItem('currentYear', selectedYear.toString());
+  }, [selectedYear]);
+
+  // Debug logging to track year selection
+  useEffect(() => {
+    console.log('🎓 LoginScreen year state:', {
+      passedYear,
+      initialYear,
+      selectedYear,
+      welcomePageYear: localStorage.getItem('welcomePageYear'),
+      storedYear: localStorage.getItem('selectedYear')
+    });
+  }, [selectedYear, passedYear, initialYear]);
   const getRoleTitle = () => {
     switch (role) {
       case 'student':

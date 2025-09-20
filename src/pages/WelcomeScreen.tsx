@@ -44,9 +44,10 @@ export function WelcomeScreen() {
       
       // Store selected year before navigation
       localStorage.setItem('selectedYear', selectedYear.toString());
+      localStorage.setItem('welcomePageYear', selectedYear.toString());
       
       navigate('/login', { 
-        state: { role, email, regNo, year: selectedYear }
+        state: { role, email, regNo, year: selectedYear, selectedYear: selectedYear }
       });
     }
   };
@@ -54,9 +55,10 @@ export function WelcomeScreen() {
   const handleSignUp = (role: 'student' | 'staff') => {
     // Store selected year before navigation
     localStorage.setItem('selectedYear', selectedYear.toString());
+    localStorage.setItem('welcomePageYear', selectedYear.toString());
     
     navigate('/signup', { 
-      state: { role, year: selectedYear }
+      state: { role, year: selectedYear, selectedYear: selectedYear }
     });
   };
 
