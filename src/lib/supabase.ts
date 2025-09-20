@@ -284,8 +284,6 @@ export const sendMagicLinkEmail = async (email: string, role: string, userName?:
       // Enhanced URL detection for localhost and production
       const currentOrigin = window.location.origin;
       const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
-          welcomeYear,
-          currentYear,
       const isVercel = currentOrigin.includes('vercel.app');
       const isNetlify = currentOrigin.includes('netlify.app');
       const selectedYear = localStorage.getItem('selectedYear') || '1';
