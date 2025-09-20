@@ -18,7 +18,6 @@ export function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [section, setSection] = useState('A');
-  const [section, setSection] = useState('A');
   const [selectedYear, setSelectedYear] = useState<number>(() => {
     // Priority order: URL state > localStorage > default
     return passedYear || initialYear || 
