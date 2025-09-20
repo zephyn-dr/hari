@@ -33,6 +33,8 @@ export function WelcomeScreen() {
   }, []);
 
   const handleLogin = (role: 'student' | 'staff' | 'admin') => {
+    console.log('🎯 WelcomeScreen: Navigating to login with:', { role, email, regNo, year: selectedYear });
+    
     if (role === 'admin') {
       // Admin login doesn't need email/regNo validation
       navigate('/login', { state: { role } });
@@ -45,20 +47,36 @@ export function WelcomeScreen() {
       // Store selected year before navigation
       localStorage.setItem('selectedYear', selectedYear.toString());
       localStorage.setItem('welcomePageYear', selectedYear.toString());
+      localStorage.setItem('currentYear', selectedYear.toString());
       
       navigate('/login', { 
-        state: { role, email, regNo, year: selectedYear, selectedYear: selectedYear }
+        state: { 
+          role, 
+          email, 
+          regNo, 
+          year: selectedYear, 
+          selectedYear: selectedYear,
+          initialYear: selectedYear
+        }
       });
     }
   };
 
   const handleSignUp = (role: 'student' | 'staff') => {
+    console.log('🎯 WelcomeScreen: Navigating to signup with:', { role, year: selectedYear });
+    
     // Store selected year before navigation
     localStorage.setItem('selectedYear', selectedYear.toString());
     localStorage.setItem('welcomePageYear', selectedYear.toString());
+    localStorage.setItem('currentYear', selectedYear.toString());
     
     navigate('/signup', { 
-      state: { role, year: selectedYear, selectedYear: selectedYear }
+      state: { 
+        role, 
+        year: selectedYear, 
+        selectedYear: selectedYear,
+        initialYear: selectedYear
+      }
     });
   };
 

@@ -40,11 +40,13 @@
   to = "/index.html"
   status = 200
   force = true
+  force = true
 
 [[redirects]]
   from = "/signup"
   to = "/index.html"
   status = 200
+  force = true
   force = true
 
 # Static assets should not redirect

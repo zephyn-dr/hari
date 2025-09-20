@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Lock, User, ArrowLeft, Crown, Chrome, GraduationCap } from 'lucide-react';
 import Turnstile from 'react-turnstile';
@@ -40,10 +41,13 @@ export function LoginScreen() {
   useEffect(() => {
     localStorage.setItem('selectedYear', selectedYear.toString());
     localStorage.setItem('currentYear', selectedYear.toString());
+    console.log('🎓 LoginScreen: Year updated to:', selectedYear);
   }, [selectedYear]);
 
   // Debug logging to track year selection
   useEffect(() => {
+    console.log('🎓 LoginScreen mounted with role:', role);
+    console.log('🎓 LoginScreen location state:', location.state);
     console.log('🎓 LoginScreen year state:', {
       passedYear,
       initialYear,
@@ -104,16 +108,19 @@ export function LoginScreen() {
   const handleGoogleLogin = async () => {
     try {
       console.log('🔄 Starting Google OAuth login...');
+      console.log('🎓 Current selected year for OAuth:', selectedYear);
       
       // Get current origin for redirect
       const currentOrigin = window.location.origin;
-      const callbackUrl = `${currentOrigin}/auth/callback`;
+      const callbackUrl = `${currentOrigin}/auth/callback?role=${role}&year=${selectedYear}`;
       
       console.log('🔗 OAuth callback URL:', callbackUrl);
       
       // Store role before OAuth to preserve it
       localStorage.setItem('expectedRole', role);
       localStorage.setItem('userRole', role);
+      localStorage.setItem('selectedYear', selectedYear.toString());
+      localStorage.setItem('oauthYear', selectedYear.toString());
       
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -121,6 +128,7 @@ export function LoginScreen() {
           redirectTo: callbackUrl,
           queryParams: {
             role: role,
+            year: selectedYear.toString(),
             access_type: 'offline',
             prompt: 'consent',
           },
@@ -128,7 +136,10 @@ export function LoginScreen() {
             role: role,
             user_role: role,
             login_role: role,
-            expected_role: role
+            expected_role: role,
+            selected_year: selectedYear,
+            user_year: selectedYear,
+            login_year: selectedYear
           }
         }
       });
@@ -148,6 +159,8 @@ export function LoginScreen() {
   };
 
   const handleLogin = async () => {
+    console.log('🔄 Starting login with year:', selectedYear);
+    
     if (role === 'admin') {
       if (!adminName || !adminCode) {
         alert('Please fill in both name and code');
@@ -199,6 +212,8 @@ export function LoginScreen() {
         setLoading(false);
         return;
       }
+      
+      console.log('🎓 Validating user with year:', selectedYear);
       
       if (role === 'student') {
         // Validate registration number is numeric
@@ -341,6 +356,7 @@ export function LoginScreen() {
           .from('students')
           .select('name')
           .eq('reg_no', parseInt(collegeId))
+          .eq('year', selectedYear)
           .single();
         userName = studentData?.name || '';
         verifiedUser = studentData;
@@ -349,6 +365,7 @@ export function LoginScreen() {
           .from('staff')
           .select('name')
           .eq('employee_id', collegeId)
+          .eq('year_handling', selectedYear)
           .single();
         userName = staffData?.name || '';
         verifiedUser = staffData;
@@ -361,7 +378,7 @@ export function LoginScreen() {
       }
 
       // Send OTP email with ZENIX branding
-      console.log('📧 Sending Magic Link to verified user:', { email: emailOrPhone, name: userName, role });
+      console.log('📧 Sending Magic Link to verified user:', { email: emailOrPhone, name: userName, role, year: selectedYear });
       const emailResult = await sendMagicLinkEmail(emailOrPhone, role, userName, captchaToken);
       
       if (!emailResult.success) {
@@ -377,6 +394,7 @@ export function LoginScreen() {
       localStorage.setItem('userEmail', emailOrPhone);
       localStorage.setItem('expectedRole', role); // Additional role backup
       localStorage.setItem('selectedYear', selectedYear.toString()); // Store selected year
+      localStorage.setItem('loginYear', selectedYear.toString()); // Additional backup
       
       // Show success message and stay on login page
       alert(`📧 Magic Link Sent!\n\n✅ Login link sent to: ${emailOrPhone}\n👤 Recipient: ${userName}\n📨 From: ZENIX Attendance System\n\n🔗 Click the link in your email to login\n📱 Works on mobile browsers: Chrome, Safari, Google\n\n⚠️ Note: After clicking the email link, you'll be redirected to your dashboard automatically.`);
@@ -403,6 +421,16 @@ export function LoginScreen() {
 
   return (
     <div className="min-h-screen bg-3d-interactive flex items-center justify-center p-8 relative">
+      {/* Debug Info */}
+      {import.meta.env.DEV && (
+        <div className="fixed top-4 left-4 bg-black/80 text-white p-2 rounded text-xs z-50">
+          <p>Role: {role || 'undefined'}</p>
+          <p>Year: {selectedYear}</p>
+          <p>Email: {initialEmail || 'none'}</p>
+          <p>RegNo: {initialRegNo || 'none'}</p>
+        </div>
+      )}
+      
       {/* Floating Background Elements */}
       <div className="absolute top-32 left-16 w-20 h-20 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full opacity-20 floating"></div>
       <div className="absolute bottom-40 right-20 w-16 h-16 bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full opacity-20 floating" style={{animationDelay: '3s'}}></div>

@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { WelcomeScreen } from './pages/WelcomeScreen';
 import { LoginScreen } from './pages/LoginScreen';
 import { SignUpScreen } from './pages/SignUpScreen';
@@ -9,12 +9,14 @@ import { supabase } from './lib/supabase';
 import { ScreenshotBlocker } from './components/ScreenshotBlocker';
 
 function App() {
+  const location = useLocation();
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState(null);
   const [authProcessed, setAuthProcessed] = useState(false);
 
   useEffect(() => {
     console.log('🔄 App starting, checking auth state...');
+    console.log('📍 Current location:', location.pathname);
     const currentUrl = window.location.href;
     const currentOrigin = window.location.origin;
     const isLocalhost = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
@@ -155,6 +157,14 @@ function App() {
   const userEmail = localStorage.getItem('userEmail');
   const currentPath = window.location.pathname;
   
+  console.log('🔍 App routing check:', {
+    session: !!session,
+    userRole,
+    userEmail,
+    currentPath,
+    authProcessed
+  });
+  
   // If user is logged in and not on dashboard or auth callback, redirect to dashboard
   if (session && userRole && userEmail && 
       !currentPath.includes('/dashboard') && 
@@ -175,8 +185,12 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/welcome" replace />} />
         <Route path="/welcome" element={<WelcomeScreen />} />
-        <Route path="/login" element={<LoginScreen />} />
-        <Route path="/signup" element={<SignUpScreen />} />
+        <Route path="/login" element={
+          <LoginScreen />
+        } />
+        <Route path="/signup" element={
+          <SignUpScreen />
+        } />
         <Route path="/dashboard" element={
           session ? <Dashboard /> : <Navigate to="/welcome" replace />
         } />
