@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Lock, User, ArrowLeft, Crown, Chrome } from 'lucide-react';
+import { Lock, User, ArrowLeft, Crown, Chrome, GraduationCap } from 'lucide-react';
 import Turnstile from 'react-turnstile';
 import { supabase, sendMagicLinkEmail } from '../lib/supabase';
 import { BiometricAuth } from '../components/BiometricAuth';
